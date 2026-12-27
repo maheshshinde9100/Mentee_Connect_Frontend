@@ -33,7 +33,7 @@ export const CallProvider = ({ user, children }) => {
     }
   }, []);
 
-  const { localStream, remoteStreams, startWithTargets, handleSignal, leave, ensureLocalStream } =
+  const { localStream, remoteStreams, startWithTargets, handleSignal, removePeer, leave, ensureLocalStream } =
     useWebRTC({ sendSignal, selfId: user?.id });
 
   useEffect(() => {
@@ -144,7 +144,7 @@ export const CallProvider = ({ user, children }) => {
                   targetsRef.current = [...targetsRef.current, msg.from];
                 }
                 if (startWithTargetsRef.current) {
-                  startWithTargetsRef.current([msg.from], currentRoom).catch(() => {});
+                  startWithTargetsRef.current([msg.from], currentRoom).catch(() => setNotice("Could not negotiate video. Please rejoin."));
                 }
               }
               return;
@@ -153,6 +153,7 @@ export const CallProvider = ({ user, children }) => {
             if (["busy","offline","reject-call","end-call"].includes(msg.type)) {
               targetsRef.current = targetsRef.current.filter(id=>id!==msg.from);
               joined.current.delete(msg.from);
+              removePeer(msg.from);
               if(msg.type!=="end-call") setNotice({busy:"Already on another call.",offline:"Recipient is offline.", "reject-call":"Invitation declined."}[msg.type]);
               if(!targetsRef.current.length){
                 endCallRecord();
@@ -162,7 +163,7 @@ export const CallProvider = ({ user, children }) => {
             }
 
             if (currentRoom && msg.roomId === currentRoom && handleSignalRef.current) {
-              handleSignalRef.current(msg);
+              handleSignalRef.current(msg).catch(()=>setNotice("Could not connect media. Please rejoin."));
             }
           },
           () => {
@@ -203,7 +204,7 @@ export const CallProvider = ({ user, children }) => {
       }
       wsRef.current = null;
     };
-  }, [user?.id, resetCallState, endCallRecord, sendSignal]);
+  }, [user?.id, resetCallState, endCallRecord, sendSignal, removePeer]);
 
   const startCall = async (targetIds, title = 'Video Call') => {
     if (!targetIds || targetIds.length === 0) {
@@ -367,5 +368,3 @@ export const CallProvider = ({ user, children }) => {
 };
 
 export const useCall = () => useContext(CallContext);
-
-

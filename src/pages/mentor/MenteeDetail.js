@@ -797,5 +797,4 @@ const MenteeDetail = () => {
   );
 };
 
-export default MenteeDetail; 
-
+export default MenteeDetail;

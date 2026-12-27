@@ -175,7 +175,6 @@ const AdminDashboard = () => {
         <div className="flex items-center justify-between gap-4 mb-8">
           <div>
             <h1 className="page-title">Program activity</h1>
-            
           </div>
           <button
             onClick={() => fetchDashboardData(() => false)}

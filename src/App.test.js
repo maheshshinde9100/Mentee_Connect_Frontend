@@ -67,4 +67,3 @@ test('sockets authenticate before sending offers without leaking a token in the 
     expect(client.ready).toBe(true);
   }finally{global.WebSocket=real;localStorage.clear()}
 });
-

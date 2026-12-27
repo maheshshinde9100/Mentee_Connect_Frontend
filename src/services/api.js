@@ -107,7 +107,7 @@ api.interceptors.request.use(
 
 api.interceptors.response.use(
   (response) => {
-    if (isGetRequest(response.config) && response.status >= 200 && response.status < 300) {
+    if (!response.config.skipCache && isGetRequest(response.config) && response.status >= 200 && response.status < 300) {
       pruneCache();
       const key = getCacheKey(response.config);
       API_CACHE.set(key, {
@@ -309,4 +309,4 @@ export const adminService = {
     api.put(`/admin/batches/${batchId}`, batchData),
 };
 
-export default api; 
+export default api;

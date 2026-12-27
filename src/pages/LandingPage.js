@@ -67,5 +67,3 @@ export default function LandingPage(){
       <div key={name}><small>0{i+1}</small><h2>{name}</h2><p>{copy}</p></div>)}</footer>
   </div>
 }
-
-

@@ -341,4 +341,3 @@ main table th{letter-spacing:.06em;font-size:.74rem}
 .folio section,.folio footer{grid-template-columns:1fr;gap:2rem;padding:2rem 0}
 }
 @media(prefers-reduced-motion:reduce){.entry:hover{transform:none}}
-

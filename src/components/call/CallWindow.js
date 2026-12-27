@@ -118,4 +118,3 @@ const CallWindow = ({ localStream, remoteStreams, onEnd, minimized, onToggleSize
 };
 
 export default CallWindow;
-

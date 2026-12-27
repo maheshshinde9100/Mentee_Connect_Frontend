@@ -202,6 +202,15 @@ export const useWebRTC = ({ sendSignal, selfId }) => {
     [createPeer, ensureLocalStream]
   );
 
+  const removePeer = useCallback(id=>{
+    const pc=peerRef.current[id];
+    if(pc){pc.onconnectionstatechange=null;pc.close()}
+    delete peerRef.current[id];
+    delete pendingCandidatesRef.current[id];
+    delete remoteStreamsMapRef.current[id];
+    setRemoteStreams(previous=>{const next={...previous};delete next[id];return next});
+  },[]);
+
   const leave = useCallback(() => {
     generation.current++;
     Object.values(peerRef.current).forEach((pc) => {
@@ -230,10 +239,10 @@ export const useWebRTC = ({ sendSignal, selfId }) => {
     remoteStreams,
     startWithTargets,
     handleSignal,
+    removePeer,
     ensureLocalStream,
     leave,
   };
 };
 
 export default useWebRTC;
-

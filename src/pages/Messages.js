@@ -47,7 +47,7 @@ function Thread({peer,back}){
       merge(data);
       setError('');
     }catch(e){
-      if(e.response?.status===403)setRows([]);
+      if(e.response?.status===403){setRows([]);setMore(false);oldest.current=null;}
       setError('Conversation unavailable. Check your connection or assignment.');
     }
   },[url,merge]);
