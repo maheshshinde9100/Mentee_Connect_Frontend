@@ -85,6 +85,7 @@ const DashboardLayout = () => {
   ];
 
   const studentNavigation = [
+    {name:"My work",href:"/student/work",icon:DocumentTextIcon},
     { name: 'Dashboard', href: '/student/dashboard', icon: ChartBarIcon },
     { name: 'My Mentor', href: '/student/mentor', icon: UserGroupIcon },
     { name: 'Skills', href: '/student/skills', icon: AcademicCapIcon },
@@ -359,6 +360,7 @@ const DashboardLayout = () => {
 };
 
 export default DashboardLayout;
+
 
 
 

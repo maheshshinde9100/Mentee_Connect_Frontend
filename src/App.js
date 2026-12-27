@@ -1,3 +1,4 @@
+import Work from './pages/student/Work';
 import React, { Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
@@ -125,6 +126,7 @@ function App() {
               >
                 <Route
                   path="/messages" element={<Messages/>}/>
+                <Route path="/student/work" element={<ProtectedRoute allowedRoles={["STUDENT","MENTEE"]}><Work/></ProtectedRoute>}/>
                 <Route path="/profile"
                   element={
                     <ProtectedRoute allowedRoles={['ADMIN', 'MENTOR', 'STUDENT', 'MENTEE']}>
@@ -403,4 +405,5 @@ function App() {
 }
 
 export default App;
+
 
