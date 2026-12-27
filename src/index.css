@@ -13,19 +13,11 @@
 
   body {
     margin: 0;
-    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
       Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     @apply bg-gray-50 text-gray-900 dark:bg-slate-900 dark:text-slate-100;
-    background-image: radial-gradient(60rem 32rem at 8% -8%, rgb(112 101 240 / 0.08), transparent 60%),
-      radial-gradient(48rem 28rem at 100% 0%, rgb(138 118 238 / 0.06), transparent 60%);
-    background-attachment: fixed;
-  }
-
-  .dark body {
-    background-image: radial-gradient(60rem 32rem at 8% -8%, rgb(112 101 240 / 0.12), transparent 60%),
-      radial-gradient(48rem 28rem at 100% 0%, rgb(122 94 227 / 0.08), transparent 60%);
   }
 
   h1,
@@ -134,9 +126,7 @@
   }
 
   .btn-primary {
-    @apply btn bg-gradient-to-r from-brand-600 to-purple-600 text-white shadow-sm
-      hover:from-brand-700 hover:to-purple-700 hover:shadow-md
-      active:from-brand-800 active:to-purple-800;
+    @apply btn bg-brand-700 text-white hover:bg-brand-800 active:bg-brand-900;
   }
 
   .btn-secondary {
@@ -320,3 +310,35 @@
   width: 100% !important;
   height: 100% !important;
 }
+
+.folio{max-width:1520px;margin:auto;padding:0 5vw 4rem}
+.folio header,.folio nav,.entry{display:flex;align-items:center;justify-content:space-between;gap:1.6rem}
+.folio header{padding:1.6rem 0;border-bottom:1px solid #89958d70}
+.folio strong{font-size:1.45rem;letter-spacing:-.06em}
+.folio nav,.study{font-size:.9rem;font-weight:600}
+.folio nav a:hover{text-decoration:underline;text-underline-offset:6px}
+.folio section,.folio footer{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4vw;padding:3vw 0}
+.folio small,.folio figcaption{font:600 11px monospace;letter-spacing:.15em}
+.folio h1,main h1{font-family:Georgia,serif;font-weight:400;letter-spacing:-.045em}
+.folio h1{font-size:clamp(46px,6.7vw,108px);line-height:1;margin:2rem 0}
+.folio i,.folio footer small{color:#ac401d}
+.dark .folio i,.dark .folio footer small{color:#ffa77a}
+.folio p{max-width:39ch;font-size:1.12rem;line-height:1.6;opacity:.82}
+.entry{width:fit-content;background:#144c3c;color:white;padding:1rem 1.4rem;border-radius:5px;margin-top:2rem;font-weight:600;transition:transform .25s}
+.entry:hover{transform:translateY(-2px);background:#12644b}
+.entry:disabled{opacity:.6}
+.folio figure{position:relative;background:#0c3029;color:#f6f2dc;border-radius:50% 50% 4px 4px;overflow:hidden}
+.folio canvas{width:100%;display:block}
+.folio figcaption{position:absolute;bottom:4%;left:5%}
+.folio footer{align-items:start;border-top:1px solid #89958d70;grid-template-columns:repeat(3,1fr)}
+.folio h2{font-size:1.4rem;margin:.6rem 0;font-weight:600}
+.folio footer p{font-size:1rem}
+main .rounded-2xl,main .rounded-xl,main .card{border-radius:8px;box-shadow:none}
+main table th{letter-spacing:.06em;font-size:.74rem}
+@media(max-width:760px){
+.folio header{flex-wrap:wrap;gap:1rem}
+.folio nav{width:100%;gap:.5rem}
+.folio section,.folio footer{grid-template-columns:1fr;gap:2rem;padding:2rem 0}
+}
+@media(prefers-reduced-motion:reduce){.entry:hover{transform:none}}
+
