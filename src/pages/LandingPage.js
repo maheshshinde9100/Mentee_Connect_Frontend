@@ -1,3 +1,4 @@
+import MenteeConnectLogo from '../MenteeConnectLogo';
 import React, {useEffect, useRef} from 'react';
 import {Link} from 'react-router-dom';
 import {useAuth} from '../contexts/AuthContext';
@@ -49,21 +50,22 @@ export default function LandingPage(){
   const {toggleTheme}=useTheme();
   const dashboard=isAuthenticated && user?.role && '/'+(user.role==='MENTEE'?'student':user.role.toLowerCase())+'/dashboard';
   return <div className="folio">
-    <header><strong>MenteeConnect</strong><nav>
+    <header><MenteeConnectLogo/><nav>
       <Link to="/about">About</Link><Link to="/contact">Contact</Link>
       <button aria-label="Switch theme" onClick={toggleTheme}><Eclipse size={19}/></button>
       <Link to={dashboard||'/login'}>{dashboard?'Dashboard':'Sign in'}</Link>
     </nav></header>
     <section>
-      <article><small>MENTORSHIP / FIELD GUIDE</small>
+      <article><small>MENTORSHIP PROGRAM</small>
         <h1>Make the next<br/><i>step clear.</i></h1>
         <p>Meet with your mentor, keep track of assignments and return to session notes when you get stuck.</p>
         <Link className="entry" to={dashboard||'/register'}>{dashboard?'Open dashboard':'Create account'} <ArrowUpRight/></Link>
       </article>
-      <figure><Orbit/><figcaption>01 &nbsp; / &nbsp; THE MENTOR NETWORK</figcaption></figure>
+      <figure><Orbit/><figcaption>MENTEECONNECT</figcaption></figure>
     </section>
     <footer>{[['Students','Review tasks and ask questions about your mentor’s notes.'],['Mentors','Share study material and follow each student’s progress.'],['Administrators','Organize batches, assign mentors and review attendance.']].map(([name,copy],i)=>
       <div key={name}><small>0{i+1}</small><h2>{name}</h2><p>{copy}</p></div>)}</footer>
   </div>
 }
+
 
