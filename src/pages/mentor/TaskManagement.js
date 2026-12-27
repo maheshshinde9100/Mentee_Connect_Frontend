@@ -4,6 +4,7 @@ import { useAuth } from '../../contexts/AuthContext';
 
 const TaskManagement = () => {
   const { user } = useAuth();
+  const [problem,setProblem]=useState("");
   const [tasks, setTasks] = useState([]);
   const [newTask, setNewTask] = useState({
     title: '',
@@ -44,10 +45,20 @@ const TaskManagement = () => {
 
   const handleCreateTask = async (e) => {
     e.preventDefault();
-    if (!user?.id) return;
+    if (!user?.id || !newTask.assignedTo.length) return;
+    setProblem("");
     try {
       setLoading(true);
-      await mentorService.createTask(user.id, newTask);
+      const {assignedTo,...details}=newTask;
+      const results=await Promise.allSettled(assignedTo.map(studentId=>
+        mentorService.createTask(user.id,{...details,studentId})));
+      const failed=assignedTo.filter((_,i)=>results[i].status==="rejected");
+      if(failed.length){
+        setNewTask({...details,assignedTo:failed});
+        setProblem("Could not assign to "+failed.length+" students. Only failed assignments remain selected.");
+        await fetchTasks();
+        return;
+      }
       setNewTask({ title: '', description: '', dueDate: '', assignedTo: [] });
       fetchTasks();
     } catch (error) {
@@ -63,7 +74,7 @@ const TaskManagement = () => {
       await mentorService.updateTask(taskId, { status });
       fetchTasks();
     } catch (error) {
-      console.error('Error updating task:', error);
+      setProblem("Task update failed. Try again.");
     } finally {
       setLoading(false);
     }
@@ -71,7 +82,7 @@ const TaskManagement = () => {
 
   return (
     <div className="space-y-6">
-      {/* Create Task Form */}
+      {problem&&<p role="alert" className="alert-error">{problem}</p>}
       <div className="card card-pad">
         <div className="md:grid md:grid-cols-3 md:gap-6">
           <div className="md:col-span-1">
@@ -135,7 +146,7 @@ const TaskManagement = () => {
                       <div key={student.id} className="relative flex items-start p-3">
                         <div className="flex h-5 items-center">
                           <input
-                            type="checkbox"
+                            type="checkbox" aria-label={student.email}
                             checked={newTask.assignedTo.includes(student.id)}
                             onChange={(e) => {
                               if (e.target.checked) {
@@ -154,7 +165,7 @@ const TaskManagement = () => {
                           />
                         </div>
                         <div className="ml-3 text-sm">
-                          <label className="font-medium text-gray-900 dark:text-slate-200">{student.name}</label>
+                          <label className="font-medium text-gray-900 dark:text-slate-200">{student.firstName} {student.lastName}</label>
                           <p className="muted">{student.email}</p>
                         </div>
                       </div>
@@ -165,7 +176,7 @@ const TaskManagement = () => {
               <div className="mt-5">
                 <button
                   type="submit"
-                  disabled={loading}
+                  disabled={loading || !newTask.assignedTo.length}
                   className="btn-primary"
                 >
                   {loading ? 'Creating...' : 'Create Task'}
@@ -182,21 +193,22 @@ const TaskManagement = () => {
           {tasks.map((task) => (
             <li key={task.id}>
               <div className="px-4 py-4 sm:px-6">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <h4 className="truncate text-sm font-semibold text-gray-900 dark:text-white">{task.title}</h4>
                     <p className="muted mt-1 text-sm">{task.description}</p>
                   </div>
-                  <div className="ml-4 flex flex-shrink-0 items-center space-x-4">
+                  <div className="flex flex-wrap items-center gap-2">
                     <p className="muted text-sm">
-                      Due: {new Date(task.dueDate).toLocaleDateString()}
+                      Due: {task.dueDate || "Unscheduled"}
                     </p>
                     <select
                       value={task.status}
                       onChange={(e) => handleUpdateTaskStatus(task.id, e.target.value)}
                       className="select h-auto w-auto py-1.5 pr-8 pl-2.5 text-sm"
                     >
-                      <option value="PENDING">Pending</option>
+                      <option value="ASSIGNED">Assigned</option>
+                      <option value="OVERDUE">Overdue</option>
                       <option value="IN_PROGRESS">In Progress</option>
                       <option value="COMPLETED">Completed</option>
                     </select>
@@ -204,14 +216,8 @@ const TaskManagement = () => {
                 </div>
                 <div className="mt-2">
                   <div className="flex space-x-2">
-                    {(task.assignedTo || []).map((student) => (
-                      <span
-                        key={student?.id || student}
-                        className="badge-neutral"
-                      >
-                        {student?.name || student?.firstName || student || 'Unknown'}
-                      </span>
-                    ))}
+                    {assignedStudents.filter(s=>s.id===task.studentId).map(s=>
+                      <span className="badge-neutral" key={s.id}>{s.firstName} {s.lastName}</span>)}
                   </div>
                 </div>
               </div>
@@ -224,3 +230,4 @@ const TaskManagement = () => {
 };
 
 export default TaskManagement; 
+

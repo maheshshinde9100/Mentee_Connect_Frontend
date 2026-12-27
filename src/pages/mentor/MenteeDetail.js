@@ -666,7 +666,7 @@ const MenteeDetail = () => {
                                 'text-gray-700 dark:text-slate-300'
                               }`}
                             >
-                              <option value="PENDING">Pending</option>
+                              <option value="ASSIGNED">Assigned</option><option value="OVERDUE">Overdue</option>
                               <option value="IN_PROGRESS">In Progress</option>
                               <option value="COMPLETED">Completed</option>
                             </select>
@@ -798,3 +798,4 @@ const MenteeDetail = () => {
 };
 
 export default MenteeDetail; 
+
