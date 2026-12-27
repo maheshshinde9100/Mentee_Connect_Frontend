@@ -3,7 +3,7 @@ import { createSignalingClient } from '../services/signalingClient';
 import { useWebRTC } from '../hooks/useWebRTC';
 import api from '../services/api';
 
-const makeRoomId = () => `room-${Date.now()}-${Math.floor(Math.random() * 100000)}`;
+const makeRoomId = () => crypto.randomUUID();
 
 const CallContext = createContext(null);
 
@@ -14,6 +14,9 @@ export const CallProvider = ({ user, children }) => {
   const [currentCallId, setCurrentCallId] = useState(null);
   const [callStartedAt, setCallStartedAt] = useState(null);
 
+  const [notice,setNotice] = useState("");
+  const [connected,setConnected] = useState(false);
+  const joined = useRef(new Set());
   const wsRef = useRef(null);
   const targetsRef = useRef([]);
   const incomingRef = useRef(null);
@@ -73,6 +76,7 @@ export const CallProvider = ({ user, children }) => {
     setIncoming(null);
     incomingRef.current = null;
     targetsRef.current = [];
+    joined.current.clear();
     setCurrentCallId(null);
     callIdRef.current = null;
     setCallStartedAt(null);
@@ -117,6 +121,7 @@ export const CallProvider = ({ user, children }) => {
                 sendSignal({ type: 'busy', to: msg.from, roomId: msg.roomId });
                 return;
               }
+              incomingRef.current = msg;
               setIncoming({
                 roomId: msg.roomId,
                 from: msg.from,
@@ -126,7 +131,14 @@ export const CallProvider = ({ user, children }) => {
               return;
             }
 
+            if (msg.type === "end-call" && incomingRef.current?.roomId === msg.roomId && incomingRef.current.from === msg.from) {
+              setIncoming(null);
+              incomingRef.current=null;
+              return;
+            }
+            if (!targetsRef.current.includes(msg.from) || msg.roomId !== currentRoom) return;
             if (msg.type === 'ready') {
+              joined.current.add(msg.from);
               if (currentRoom && msg.roomId === currentRoom && msg.from) {
                 if (!targetsRef.current.includes(msg.from)) {
                   targetsRef.current = [...targetsRef.current, msg.from];
@@ -138,19 +150,11 @@ export const CallProvider = ({ user, children }) => {
               return;
             }
 
-            if (msg.type === 'reject-call' || msg.type === 'busy') {
-              if (currentRoom && msg.roomId === currentRoom) {
-                if (msg.type === 'busy') {
-                  window.alert('The person you are calling is in another call right now.');
-                }
-                endCallRecord();
-                resetCallState();
-              }
-              return;
-            }
-
-            if (msg.type === 'end-call') {
-              if (currentRoom && msg.roomId === currentRoom) {
+            if (["busy","offline","reject-call","end-call"].includes(msg.type)) {
+              targetsRef.current = targetsRef.current.filter(id=>id!==msg.from);
+              joined.current.delete(msg.from);
+              if(msg.type!=="end-call") setNotice({busy:"Already on another call.",offline:"Recipient is offline.", "reject-call":"Invitation declined."}[msg.type]);
+              if(!targetsRef.current.length){
                 endCallRecord();
                 resetCallState();
               }
@@ -164,11 +168,13 @@ export const CallProvider = ({ user, children }) => {
           () => {
             if (!isMounted) return;
             isConnecting = false;
+            setConnected(true);
             wsRef.current = client;
           },
           () => {
             if (!isMounted) return;
             isConnecting = false;
+            setConnected(false);
             wsRef.current = null;
             scheduleReconnect();
           }
@@ -184,6 +190,8 @@ export const CallProvider = ({ user, children }) => {
 
     return () => {
       isMounted = false;
+      resetCallState();
+      setConnected(false);
       isConnecting = false;
       if (reconnectTimeout) clearTimeout(reconnectTimeout);
       if (client?.ws) {
@@ -209,6 +217,7 @@ export const CallProvider = ({ user, children }) => {
       return;
     }
 
+    if (activeRoomRef.current || incomingRef.current) return;
     const roomId = makeRoomId();
     targetsRef.current = [...targetIds];
     setActiveRoom(roomId);
@@ -220,6 +229,8 @@ export const CallProvider = ({ user, children }) => {
 
     let callId = null;
     try {
+      await ensureLocalStream();
+      if (activeRoomRef.current !== roomId) return;
       const payload =
         user?.role === 'MENTOR'
           ? { title, menteeIds: targetIds }
@@ -227,9 +238,18 @@ export const CallProvider = ({ user, children }) => {
       const response = await api.post('/video-calls/start', payload);
       callId = response.data?.id || null;
     } catch (err) {
-      // Call history is best-effort; the live call can still proceed.
+      if (activeRoomRef.current === roomId) {
+        resetCallState();
+        setNotice(err.response ? "Could not create the meeting. Verify your assignment." : "Check the connection and camera or microphone permissions.");
+      }
+      return;
     }
 
+    if (activeRoomRef.current !== roomId || !client.ready) {
+      if (callId) api.post("/video-calls/"+callId+"/end").catch(()=>{});
+      if (activeRoomRef.current === roomId) resetCallState();
+      return;
+    }
     setCurrentCallId(callId);
     callIdRef.current = callId;
 
@@ -252,6 +272,7 @@ export const CallProvider = ({ user, children }) => {
     setActiveRoom(call.roomId);
     activeRoomRef.current = call.roomId;
     setMinimized(false);
+    joined.current.add(call.from);
     targetsRef.current = call.from ? [call.from] : [];
     setCurrentCallId(call.callId || null);
     callIdRef.current = call.callId || null;
@@ -289,8 +310,30 @@ export const CallProvider = ({ user, children }) => {
     resetCallState();
   };
 
+  useEffect(()=>{
+    if(!incoming) return;
+    const timer=setTimeout(()=>{if(incomingRef.current?.roomId===incoming.roomId) rejectCall()},45000);
+    return ()=>clearTimeout(timer);
+  },[incoming]);
+  useEffect(()=>{
+    if(!activeRoom || !currentCallId) return;
+    const timer=setTimeout(()=>{
+      if(activeRoomRef.current===activeRoom && !joined.current.size){
+        endCall();
+        setNotice("No answer. Try again later.");
+      }
+    },45000);
+    return ()=>clearTimeout(timer);
+  },[activeRoom,currentCallId]);
+  useEffect(()=>{
+    if(!notice)return;
+    const timer=setTimeout(()=>setNotice(""),5500);
+    return ()=>clearTimeout(timer);
+  },[notice]);
+
   const value = useMemo(
     () => ({
+      connected,
       incoming,
       activeRoom,
       minimized,
@@ -305,6 +348,7 @@ export const CallProvider = ({ user, children }) => {
       setMinimized,
     }),
     [
+      connected,
       incoming,
       activeRoom,
       minimized,
@@ -319,8 +363,9 @@ export const CallProvider = ({ user, children }) => {
     ]
   );
 
-  return <CallContext.Provider value={value}>{children}</CallContext.Provider>;
+  return <CallContext.Provider value={value}>{children}{notice && <button role="status" className="fixed z-50 bottom-6 left-6 bg-brand-900 text-white rounded p-4" onClick={()=>setNotice("")}>{notice}</button>}</CallContext.Provider>;
 };
 
 export const useCall = () => useContext(CallContext);
+
 
