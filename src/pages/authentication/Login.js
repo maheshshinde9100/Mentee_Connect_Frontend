@@ -1,4 +1,4 @@
-import Sculpture from '../../components/Sculpture';
+import Sky from '../../components/Sky';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
@@ -95,7 +95,7 @@ const Login = () => {
 
   return (
     <div className="relative access flex min-h-screen flex-col justify-center bg-gray-50 py-12 dark:bg-slate-900 sm:px-6 lg:px-8">
-      <aside><a href="/">MenteeConnect</a><Sculpture/><p>Mentorship<br/><i>in practice.</i></p></aside>
+      <aside style={{"--scene":"url(/path.png)"}}><a href="/">MenteeConnect</a><Sky/><p>Mentorship<br/><i>in practice.</i></p></aside>
       {/* Dark Mode Toggle */}
       <div className="absolute right-6 top-6 z-10">
         <button

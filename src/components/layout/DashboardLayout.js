@@ -1,5 +1,5 @@
 import {useUnread} from '../../pages/Messages';
-import Sculpture from '../Sculpture';
+import Sky from '../Sky';
 import React, { Fragment, Suspense, useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation, Outlet } from 'react-router-dom';
 import PageLoader from '../common/PageLoader';
@@ -344,12 +344,12 @@ const DashboardLayout = () => {
 
         <main className="relative flex-1 overflow-y-auto bg-gray-50 focus:outline-none dark:bg-slate-900">
           <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 md:px-8">
-             {location.pathname.endsWith("/dashboard") && <section className="mast">
+             {location.pathname.endsWith("/dashboard") && <section className="mast" style={{"--scene":"url(/"+(user?.role==="ADMIN"?"peak":user?.role==="MENTOR"?"path":"rise")+".png)"}}>
               <div><small>{new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</small>
               <h2>{user?.role==="ADMIN"?"Program overview":user?.role==="MENTOR"?"Mentoring desk":"My semester"}</h2>
               <Link to={user?.role==="ADMIN"?"/admin/mentor-allocation":user?.role==="MENTOR"?"/mentor/tasks/new":"/student/work"}>
                 {user?.role==="ADMIN"?"Assign mentors":user?.role==="MENTOR"?"Create a task":"View my work"} ↗</Link></div>
-              <Sculpture/>
+              <Sky/>
             </section>}
             <Suspense fallback={<PageLoader />}>
               <Outlet />

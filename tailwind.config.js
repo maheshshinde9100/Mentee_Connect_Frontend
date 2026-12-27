@@ -1,7 +1,5 @@
-const pine={50:'#eff7f2',100:'#d9ede3',200:'#b1dbc9',300:'#82c7ab',400:'#56b191',500:'#308466',600:'#14674f',700:'#10513f',800:'#103f34',900:'#10332b',950:'#081e19'};
-const clay={50:'#fff5ec',100:'#ffe7d5',200:'#ffcaaa',300:'#ffa77a',400:'#fa8255',500:'#d95d30',600:'#b54119',700:'#933417',800:'#702c18',900:'#542619',950:'#35160d'};
-const defaultTheme = require('tailwindcss/defaultTheme');
-
+const ocean={50:"#eef5ff",100:"#dceaff",200:"#bcd6ff",300:"#95bcff",400:"#75a7ff",500:"#427eee",600:"#2860d4",700:"#204fbd",800:"#193f92",900:"#142d5c",950:"#0a1834"};
+const defaultTheme = require("tailwindcss/defaultTheme");
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: 'class',
@@ -12,33 +10,33 @@ module.exports = {
         sans: ['Segoe UI', ...defaultTheme.fontFamily.sans],
       },
       colors: {
-        brand: pine, indigo: pine, purple: clay,
+        brand: ocean, indigo: ocean, purple: ocean,
         gray: {
-          50: '#f5f3eb',
-          100: '#eeede4',
-          200: '#d8d9ce',
+          50: '#f3f6fb',
+          100: '#eaf0f8',
+          200: '#dae2ef',
           300: '#d4d4d8',
           400: '#a1a1aa',
-          500: '#71717a',
+          500: '#607088',
           600: '#52525b',
           700: '#3f3f46',
           800: '#27272a',
-          900: '#18181b',
+          900: '#0e1e39',
           950: '#0e0e11',
         },
         // Dark surfaces tuned to a deep, editorial canvas.
         slate: {
-          50: '#f5f3eb',
-          100: '#eeede4',
-          200: '#d8d9ce',
+          50: '#f3f6fb',
+          100: '#eaf0f8',
+          200: '#dae2ef',
           300: '#d4d4d8',
           400: '#a1a1aa',
-          500: '#71717a',
+          500: '#607088',
           600: '#52525b',
-          700: '#2a2a2e',
-          800: '#1c1c1f',
-          900: '#121214',
-          950: '#0b0b0d',
+          700: '#233451',
+          800: '#111f35',
+          900: '#091323',
+          950: '#060e1d',
         },
       },
       borderRadius: {
