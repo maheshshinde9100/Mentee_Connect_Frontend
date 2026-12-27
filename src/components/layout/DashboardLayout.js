@@ -1,3 +1,5 @@
+import {useUnread} from '../../pages/Messages';
+import Sculpture from '../Sculpture';
 import React, { Fragment, Suspense, useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation, Outlet } from 'react-router-dom';
 import PageLoader from '../common/PageLoader';
@@ -83,7 +85,9 @@ const DashboardLayout = () => {
   ];
 
   const studentNavigation = [
+
     { name: 'Dashboard', href: '/student/dashboard', icon: ChartBarIcon },
+    {name:'My work',href:'/student/work',icon:DocumentTextIcon},
     { name: 'My Mentor', href: '/student/mentor', icon: UserGroupIcon },
     { name: 'Skills', href: '/student/skills', icon: AcademicCapIcon },
     { name: 'Video Calls', href: '/student/video-calls', icon: VideoCameraIcon },
@@ -93,6 +97,11 @@ const DashboardLayout = () => {
   const navigation =
     user?.role === 'ADMIN' ? adminNavigation : user?.role === 'MENTOR' ? mentorNavigation : studentNavigation;
 
+  const unread = useUnread();
+  const messageCount = Object.values(unread).reduce((a,b)=>a+b,0);
+  navigation.splice(1,0,{name:"Messages",href:"/messages",icon:ChatBubbleLeftRightIcon,badge:messageCount || null});
+
+  navigation.splice(2,0,{name:user?.role==="ADMIN"?"Session notes":user?.role==="MENTOR"?"Study library":"Ask my mentor",href:"/study",icon:AcademicCapIcon});
   const currentTitle = (() => {
     const segment = location.pathname.split('/').filter(Boolean).pop() || 'Dashboard';
     return segment.replace(/-/g, ' ');
@@ -113,6 +122,8 @@ const DashboardLayout = () => {
             <Link
               key={item.name}
               to={item.href}
+              aria-current={isActive ? "page" : undefined}
+              onClick={()=>setSidebarOpen(false)}
               className={classNames(
                 isActive
                   ? 'bg-brand-50 font-semibold text-brand-700 dark:bg-brand-500/10 dark:text-brand-300'
@@ -143,11 +154,11 @@ const DashboardLayout = () => {
       <div className="flex-shrink-0 space-y-3 border-t border-gray-200 p-3 dark:border-slate-700/70">
         <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 dark:border-slate-700/70 dark:bg-slate-800">
           <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-brand-600 text-sm font-semibold text-white">
-            {user?.firstName?.charAt(0)?.toUpperCase() || 'U'}
+            {(user?.firstName || user?.email || 'U').charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
-              {user?.firstName} {user?.lastName}
+              {user?.firstName || user?.email?.split("@")[0]} {user?.lastName}
             </p>
             <p className="truncate text-xs capitalize text-gray-500 dark:text-slate-400">
               {user?.role?.toLowerCase()}
@@ -176,7 +187,7 @@ const DashboardLayout = () => {
   );
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50 transition-colors duration-200 dark:bg-slate-900">
+    <div className="workbench flex h-screen overflow-hidden bg-gray-50 transition-colors duration-200 dark:bg-slate-900">
       {/* Mobile sidebar */}
       <Transition.Root show={sidebarOpen} as={Fragment}>
         <Dialog as="div" className="fixed inset-0 z-40 flex md:hidden" onClose={setSidebarOpen}>
@@ -189,7 +200,7 @@ const DashboardLayout = () => {
             leaveFrom="opacity-100"
             leaveTo="opacity-0"
           >
-            <Dialog.Overlay className="fixed inset-0 bg-gray-900/60 backdrop-blur-sm dark:bg-black/70" />
+            <div aria-hidden="true" onClick={()=>setSidebarOpen(false)} className="fixed inset-0 bg-gray-900/60 backdrop-blur-sm dark:bg-black/70" />
           </Transition.Child>
           <Transition.Child
             as={Fragment}
@@ -200,7 +211,7 @@ const DashboardLayout = () => {
             leaveFrom="translate-x-0"
             leaveTo="-translate-x-full"
           >
-            <div className="relative flex w-full max-w-xs flex-1 flex-col bg-white shadow-xl dark:bg-slate-900">
+            <div className="rail relative flex w-full max-w-xs flex-1 flex-col bg-white shadow-xl dark:bg-slate-900">
               <div className="absolute right-0 top-0 -mr-12 pt-3">
                 <button
                   type="button"
@@ -220,7 +231,7 @@ const DashboardLayout = () => {
 
       {/* Static sidebar for desktop */}
       <div className="hidden md:flex md:flex-shrink-0">
-        <div className="flex w-64 flex-col border-r border-gray-200 bg-white transition-colors duration-200 dark:border-slate-700/70 dark:bg-slate-900">
+        <div className="rail flex w-64 flex-col border-r border-gray-200 bg-white transition-colors duration-200 dark:border-slate-700/70 dark:bg-slate-900">
           {renderSidebarContent()}
         </div>
       </div>
@@ -258,7 +269,7 @@ const DashboardLayout = () => {
                 <Menu.Button className="flex items-center rounded-lg focus:outline-none">
                   <span className="sr-only">Open user menu</span>
                   <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-sm font-semibold text-white">
-                    {user?.firstName?.charAt(0)?.toUpperCase() || 'U'}
+                    {(user?.firstName || user?.email || 'U').charAt(0).toUpperCase()}
                   </span>
                 </Menu.Button>
                 <Transition
@@ -273,7 +284,7 @@ const DashboardLayout = () => {
                   <Menu.Items className="absolute right-0 mt-2 w-56 origin-top-right rounded-xl border border-gray-200 bg-white py-1 shadow-lg focus:outline-none dark:border-slate-700 dark:bg-slate-800">
                     <div className="border-b border-gray-100 px-4 py-3 dark:border-slate-700">
                       <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
-                        {user?.firstName} {user?.lastName}
+                        {user?.firstName || user?.email?.split("@")[0]} {user?.lastName}
                       </p>
                       <p className="truncate text-xs text-gray-500 dark:text-slate-400">{user?.email}</p>
                     </div>
@@ -333,6 +344,13 @@ const DashboardLayout = () => {
 
         <main className="relative flex-1 overflow-y-auto bg-gray-50 focus:outline-none dark:bg-slate-900">
           <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 md:px-8">
+             {location.pathname.endsWith("/dashboard") && <section className="mast">
+              <div><small>{new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</small>
+              <h2>{user?.role==="ADMIN"?"Program overview":user?.role==="MENTOR"?"Mentoring desk":"My semester"}</h2>
+              <Link to={user?.role==="ADMIN"?"/admin/mentor-allocation":user?.role==="MENTOR"?"/mentor/tasks/new":"/student/work"}>
+                {user?.role==="ADMIN"?"Assign mentors":user?.role==="MENTOR"?"Create a task":"View my work"} ↗</Link></div>
+              <Sculpture/>
+            </section>}
             <Suspense fallback={<PageLoader />}>
               <Outlet />
             </Suspense>

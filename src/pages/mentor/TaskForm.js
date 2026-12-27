@@ -239,7 +239,7 @@ const TaskForm = () => {
                 onChange={handleInputChange}
                 className="select"
                 required
-                disabled={formData.studentId && location.search.includes('menteeId')}
+                disabled={!!taskId || (formData.studentId && location.search.includes('menteeId'))}
               >
                 <option value="">Select a mentee</option>
                 {mentees.map(mentee => (
@@ -273,4 +273,4 @@ const TaskForm = () => {
   );
 };
 
-export default TaskForm; 
+export default TaskForm;

@@ -35,35 +35,10 @@ const MentorDashboard = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="page-title">Mentor Dashboard</h1>
-        <p className="page-subtitle">Track mentees and manage tasks.</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="section-title">{loading ? "Loading roster…" : totalMentees+" assigned students"}</h2>
+        <span className="stamp">{selected.size} selected</span>
       </div>
-
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="card card-pad">
-          <div className="flex items-center gap-4">
-            <div className="flex-shrink-0">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-600 dark:bg-brand-500/10 dark:text-brand-400">
-                <svg className="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
-              </div>
-            </div>
-            <div className="w-0 flex-1">
-              <dl>
-                <dt className="truncate text-sm font-medium text-gray-500 dark:text-slate-400">Total mentees</dt>
-                <dd className="flex items-baseline">
-                  <div className="text-2xl font-semibold text-gray-900 dark:text-white">
-                    {loading ? '...' : totalMentees}
-                  </div>
-                </dd>
-              </dl>
-            </div>
-          </div>
-        </div>
-      </div>
-
       {error && (
         <div className="alert-error">
           {error}
@@ -73,8 +48,8 @@ const MentorDashboard = () => {
       <div className="card">
         <div className="card-pad flex items-center justify-between gap-4 border-b border-gray-200 dark:border-slate-700">
           <div>
-            <h2 className="section-title">Start Video Call</h2>
-            <p className="muted mt-1 text-sm">Select mentees to invite and start a call.</p>
+            <h2 className="section-title">Video meeting</h2>
+            <p className="muted mt-1 text-sm">Choose up to 20 students. Each student connects directly to you.</p>
           </div>
           <button
             onClick={() => startCall && startCall(Array.from(selected), 'Mentor Call')}
@@ -96,7 +71,7 @@ const MentorDashboard = () => {
               <input
                 type="checkbox"
                 className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500 dark:border-slate-600"
-                checked={selected.has(m.id)}
+                checked={selected.has(m.id)} disabled={selected.size>=20 && !selected.has(m.id)}
                 onChange={() =>
                   setSelected((prev) => {
                     const next = new Set(prev);

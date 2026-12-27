@@ -1,64 +1,29 @@
-const getWsUrl = () => {
-  const wsUrl = process.env.REACT_APP_SIGNAL_URL;
-  if (wsUrl) {
-    return wsUrl;
-  }
-
-  // The backend exposes the signaling endpoint at /api/signal (context-path /api).
-  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:8080';
-  try {
-    const url = new URL(apiUrl);
-    return `${protocol}//${url.host}/api/signal`;
-  } catch (e) {
-    const host = apiUrl.replace(/^https?:\/\//, '').replace(/\/$/, '');
-    return `${protocol}//${host}/api/signal`;
-  }
-};
-
-export const createSignalingClient = (userId, onMessage, onOpen, onClose) => {
-  const token = localStorage.getItem('token');
-  const url = `${getWsUrl()}?userId=${encodeURIComponent(userId)}${
-    token ? `&token=${encodeURIComponent(token)}` : ''
-  }`;
-  const ws = new WebSocket(url);
-
-  let closed = false;
-  const notifyClose = () => {
-    if (closed) return;
-    closed = true;
-    if (onClose) onClose();
-  };
-
-  ws.onopen = () => {
-    closed = false;
-    if (onOpen) onOpen();
-  };
-
-  ws.onerror = () => {
-    notifyClose();
-  };
-
+export function createSignalingClient(userId, onMessage, onOpen, onClose) {
+  const url = new URL(process.env.REACT_APP_API_URL || 'http://localhost:8080', window.location.origin);
+  url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+  url.pathname = '/api/signal';
+  const ws = new WebSocket(process.env.REACT_APP_SIGNAL_URL || url.href);
+  let authenticated = false;
+  const timeout = setTimeout(() => ws.close(), 15000);
+  ws.onopen = () => ws.send(localStorage.getItem('token') || '');
   ws.onclose = () => {
-    notifyClose();
+    clearTimeout(timeout);
+    authenticated = false;
+    onClose();
   };
-
-  ws.onmessage = (event) => {
-    try {
-      const data = JSON.parse(event.data);
-      if (onMessage) onMessage(data);
-    } catch (e) {
-      // Ignore malformed messages
-    }
+  ws.onmessage = ({data}) => {
+    let message;
+    try { message = JSON.parse(data); } catch { return; }
+    if (message.type === 'authenticated') {
+      clearTimeout(timeout);
+      authenticated = true;
+      onOpen();
+    } else if (authenticated) onMessage(message);
   };
-
-  const send = (payload) => {
-    if (ws.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify(payload));
-    }
+  return {
+    ws,
+    get ready() { return authenticated && ws.readyState === WebSocket.OPEN; },
+    send(payload) { if (this.ready) ws.send(JSON.stringify(payload)); }
   };
-
-  return { ws, send };
-};
-
+}
 export default createSignalingClient;

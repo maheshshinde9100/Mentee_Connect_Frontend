@@ -1,3 +1,4 @@
+import Sculpture from '../../components/Sculpture';
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { GraduationCap, Users } from 'lucide-react';
@@ -96,7 +97,8 @@ const Register = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-gray-50 py-12 dark:bg-slate-900 sm:px-6 lg:px-8">
+    <div className="access flex min-h-screen flex-col justify-center bg-gray-50 py-12 dark:bg-slate-900 sm:px-6 lg:px-8">
+      <aside><a href="/">MenteeConnect</a><Sculpture/><p>Mentorship<br/><i>in practice.</i></p></aside>
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <div className="flex justify-center">
           <MenteeConnectLogo size="lg" showText={false} />
