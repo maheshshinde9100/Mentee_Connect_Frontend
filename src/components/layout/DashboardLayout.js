@@ -5,7 +5,7 @@ import { Link, useNavigate, useLocation, Outlet } from 'react-router-dom';
 import PageLoader from '../common/PageLoader';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
-import { DialogBackdrop, Dialog, Menu, Transition } from '@headlessui/react';
+import { Dialog, Menu, Transition } from '@headlessui/react';
 import MenteeConnectLogo from '../../MenteeConnectLogo';
 import {
   Bars3Icon,
@@ -153,11 +153,11 @@ const DashboardLayout = () => {
       <div className="flex-shrink-0 space-y-3 border-t border-gray-200 p-3 dark:border-slate-700/70">
         <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2.5 dark:border-slate-700/70 dark:bg-slate-800">
           <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-brand-600 text-sm font-semibold text-white">
-            {user?.firstName?.charAt(0)?.toUpperCase() || 'U'}
+            {(user?.firstName || user?.email || 'U').charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
-              {user?.firstName} {user?.lastName}
+              {user?.firstName || user?.email?.split("@")[0]} {user?.lastName}
             </p>
             <p className="truncate text-xs capitalize text-gray-500 dark:text-slate-400">
               {user?.role?.toLowerCase()}
@@ -199,7 +199,7 @@ const DashboardLayout = () => {
             leaveFrom="opacity-100"
             leaveTo="opacity-0"
           >
-            <DialogBackdrop className="fixed inset-0 bg-gray-900/60 backdrop-blur-sm dark:bg-black/70" />
+            <div aria-hidden="true" onClick={()=>setSidebarOpen(false)} className="fixed inset-0 bg-gray-900/60 backdrop-blur-sm dark:bg-black/70" />
           </Transition.Child>
           <Transition.Child
             as={Fragment}
@@ -268,7 +268,7 @@ const DashboardLayout = () => {
                 <Menu.Button className="flex items-center rounded-lg focus:outline-none">
                   <span className="sr-only">Open user menu</span>
                   <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-sm font-semibold text-white">
-                    {user?.firstName?.charAt(0)?.toUpperCase() || 'U'}
+                    {(user?.firstName || user?.email || 'U').charAt(0).toUpperCase()}
                   </span>
                 </Menu.Button>
                 <Transition
@@ -283,7 +283,7 @@ const DashboardLayout = () => {
                   <Menu.Items className="absolute right-0 mt-2 w-56 origin-top-right rounded-xl border border-gray-200 bg-white py-1 shadow-lg focus:outline-none dark:border-slate-700 dark:bg-slate-800">
                     <div className="border-b border-gray-100 px-4 py-3 dark:border-slate-700">
                       <p className="truncate text-sm font-medium text-gray-900 dark:text-white">
-                        {user?.firstName} {user?.lastName}
+                        {user?.firstName || user?.email?.split("@")[0]} {user?.lastName}
                       </p>
                       <p className="truncate text-xs text-gray-500 dark:text-slate-400">{user?.email}</p>
                     </div>
@@ -361,6 +361,7 @@ const DashboardLayout = () => {
 };
 
 export default DashboardLayout;
+
 
 
 
