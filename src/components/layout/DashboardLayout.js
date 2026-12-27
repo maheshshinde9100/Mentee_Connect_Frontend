@@ -100,6 +100,7 @@ const DashboardLayout = () => {
   const messageCount = Object.values(unread).reduce((a,b)=>a+b,0);
   navigation.splice(1,0,{name:"Messages",href:"/messages",icon:ChatBubbleLeftRightIcon,badge:messageCount || null});
 
+  navigation.splice(2,0,{name:user?.role==="ADMIN"?"Session notes":user?.role==="MENTOR"?"Study library":"Ask my mentor",href:"/study",icon:AcademicCapIcon});
   const currentTitle = (() => {
     const segment = location.pathname.split('/').filter(Boolean).pop() || 'Dashboard';
     return segment.replace(/-/g, ' ');
@@ -360,6 +361,7 @@ const DashboardLayout = () => {
 };
 
 export default DashboardLayout;
+
 
 
 
