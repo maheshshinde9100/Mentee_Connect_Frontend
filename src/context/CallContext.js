@@ -25,7 +25,7 @@ export const CallProvider = ({ user, children }) => {
 
   const sendSignal = useCallback((payload) => {
     const client = wsRef.current;
-    if (client && client.ws && client.ws.readyState === WebSocket.OPEN) {
+    if (client?.ready) {
       client.send(payload);
     }
   }, []);
@@ -105,6 +105,10 @@ export const CallProvider = ({ user, children }) => {
           user.id,
           (msg) => {
             if (!isMounted || !msg || !msg.type) return;
+            if (msg.type === "message-created") {
+              window.dispatchEvent(new CustomEvent("inbox-change", {detail:msg.from}));
+              return;
+            }
             const currentRoom = activeRoomRef.current;
 
             if (msg.type === 'call-invite') {
@@ -200,7 +204,7 @@ export const CallProvider = ({ user, children }) => {
     }
 
     const client = wsRef.current;
-    if (!client || !client.ws || client.ws.readyState !== WebSocket.OPEN) {
+    if (!client?.ready) {
       window.alert('Calling service is still connecting. Please try again in a moment.');
       return;
     }
@@ -319,3 +323,4 @@ export const CallProvider = ({ user, children }) => {
 };
 
 export const useCall = () => useContext(CallContext);
+
