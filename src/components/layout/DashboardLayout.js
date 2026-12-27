@@ -1,3 +1,4 @@
+import {useUnread} from '../../pages/Messages';
 import Sculpture from '../Sculpture';
 import React, { Fragment, Suspense, useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation, Outlet } from 'react-router-dom';
@@ -93,6 +94,10 @@ const DashboardLayout = () => {
 
   const navigation =
     user?.role === 'ADMIN' ? adminNavigation : user?.role === 'MENTOR' ? mentorNavigation : studentNavigation;
+
+  const unread = useUnread();
+  const messageCount = Object.values(unread).reduce((a,b)=>a+b,0);
+  navigation.splice(1,0,{name:"Messages",href:"/messages",icon:ChatBubbleLeftRightIcon,badge:messageCount || null});
 
   const currentTitle = (() => {
     const segment = location.pathname.split('/').filter(Boolean).pop() || 'Dashboard';
@@ -354,5 +359,6 @@ const DashboardLayout = () => {
 };
 
 export default DashboardLayout;
+
 
 

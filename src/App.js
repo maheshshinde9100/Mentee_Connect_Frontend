@@ -10,6 +10,7 @@ import PublicRoute from './components/auth/PublicRoute';
 import DashboardLayout from './components/layout/DashboardLayout';
 import PageLoader from './components/common/PageLoader';
 import './App.css';
+import Messages from './pages/Messages';
 
 // ─── Route-level code splitting ──────────────────────────────────────────────
 const Login = React.lazy(() => import('./pages/authentication/Login'));
@@ -123,7 +124,8 @@ function App() {
                 }
               >
                 <Route
-                  path="/profile"
+                  path="/messages" element={<Messages/>}/>
+                <Route path="/profile"
                   element={
                     <ProtectedRoute allowedRoles={['ADMIN', 'MENTOR', 'STUDENT', 'MENTEE']}>
                       <Profile />
@@ -401,3 +403,4 @@ function App() {
 }
 
 export default App;
+
