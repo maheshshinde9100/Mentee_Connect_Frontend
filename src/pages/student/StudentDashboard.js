@@ -57,14 +57,14 @@ const StudentDashboard = () => {
   const statsCards = [
     {
       title: 'Course',
-      value: profile?.course || 'Not Set',
+      value: profile?.course || 'Not recorded',
       description: 'Current Course',
       icon: AcademicCapIcon,
       color: 'bg-blue-500',
     },
     {
       title: 'Semester',
-      value: profile?.semester || 'Not Set',
+      value: profile?.semester || 'Not recorded',
       description: 'Current Semester',
       icon: BookOpenIcon,
       color: 'bg-green-500',
@@ -88,7 +88,7 @@ const StudentDashboard = () => {
   return (
     <div className="py-6">
       {/* Student Info Header */}
-      <div className="px-4 sm:px-6 md:px-8 mb-6">
+      <div className="mb-6">
         <div className="card card-pad">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
@@ -120,7 +120,7 @@ const StudentDashboard = () => {
       </div>
 
       {/* Stats Cards */}
-      <div className="px-4 sm:px-6 md:px-8 mb-6">
+      <div className="mb-6">
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {statsCards.map((card) => (
             <div
@@ -147,12 +147,12 @@ const StudentDashboard = () => {
         </div>
       </div>
 
-      {/* Mentor Information */}
+      {/* Your mentor */}
       {mentor && (
-        <div className="px-4 sm:px-6 md:px-8 mb-6">
+        <div className="mb-6">
           <div className="card card-pad">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="section-title">Mentor Information</h2>
+              <h2 className="section-title">Your mentor</h2>
               <button
                 type="button"
                 onClick={handleCallMentor}

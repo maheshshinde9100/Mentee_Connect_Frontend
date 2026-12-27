@@ -171,11 +171,11 @@ const AdminDashboard = () => {
 
   return (
     <div className="py-6">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
+      <div className="max-w-7xl mx-auto">
         <div className="flex items-center justify-between gap-4 mb-8">
           <div>
-            <h1 className="page-title">Welcome back, {user?.firstName || 'Admin'}!</h1>
-            <p className="page-subtitle">Here's what's happening in your mentorship program.</p>
+            <h1 className="page-title">Program activity</h1>
+            
           </div>
           <button
             onClick={() => fetchDashboardData(() => false)}
@@ -257,9 +257,9 @@ const AdminDashboard = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Quick Actions */}
+          {/* Administration */}
           <div className="card card-pad">
-            <h2 className="section-title mb-4">Quick Actions</h2>
+            <h2 className="section-title mb-4">Administration</h2>
             <div className="grid grid-cols-1 gap-4">
               {quickActions.map((action, index) => (
                 <Link
