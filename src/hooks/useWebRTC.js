@@ -3,24 +3,17 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 const iceServers = [
   { urls: 'stun:stun.l.google.com:19302' },
   { urls: 'stun:stun1.l.google.com:19302' },
-  {
-    urls: 'turn:openrelay.metered.ca:80',
-    username: 'openrelayproject',
-    credential: 'openrelayproject',
-  },
-  {
-    urls: 'turn:openrelay.metered.ca:443',
-    username: 'openrelayproject',
-    credential: 'openrelayproject',
-  },
-  {
-    urls: 'turn:openrelay.metered.ca:443?transport=tcp',
-    username: 'openrelayproject',
-    credential: 'openrelayproject',
-  },
 ];
+if (process.env.REACT_APP_TURN_URL) {
+  iceServers.push({
+    urls:process.env.REACT_APP_TURN_URL.split(","),
+    username:process.env.REACT_APP_TURN_USERNAME,
+    credential:process.env.REACT_APP_TURN_CREDENTIAL
+  });
+}
 
 export const useWebRTC = ({ sendSignal, selfId }) => {
+  const generation = useRef(0);
   const peerRef = useRef({});
   const localStreamRef = useRef(null);
   const remoteStreamsMapRef = useRef({});
@@ -33,7 +26,12 @@ export const useWebRTC = ({ sendSignal, selfId }) => {
     if (localStreamRef.current) {
       return localStreamRef.current;
     }
+    const attempt = generation.current;
     const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    if (attempt !== generation.current) {
+      stream.getTracks().forEach(track=>track.stop());
+      throw new Error("Meeting ended");
+    }
     localStreamRef.current = stream;
     setLocalStream(stream);
     return stream;
@@ -60,7 +58,7 @@ export const useWebRTC = ({ sendSignal, selfId }) => {
       }
       const pc = new RTCPeerConnection({ iceServers });
       peerRef.current[remoteId] = pc;
-      pendingCandidatesRef.current[remoteId] = [];
+      pendingCandidatesRef.current[remoteId] ||= [];
 
       const stream = await ensureLocalStream();
       stream.getTracks().forEach((track) => {
@@ -205,6 +203,7 @@ export const useWebRTC = ({ sendSignal, selfId }) => {
   );
 
   const leave = useCallback(() => {
+    generation.current++;
     Object.values(peerRef.current).forEach((pc) => {
       try {
         pc.close();
@@ -237,3 +236,4 @@ export const useWebRTC = ({ sendSignal, selfId }) => {
 };
 
 export default useWebRTC;
+
