@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useCallback } from 'react';
 import { authService } from '../services/authService';
 import { studentService } from '../services/studentService';
 import { mentorService } from '../services/mentorService';
-import { clearApiCache } from '../services/api';
+import api, { clearApiCache } from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -53,6 +53,7 @@ export const AuthProvider = ({ children }) => {
   const logout = useCallback(() => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
+    localStorage.removeItem('refreshToken');
     clearApiCache(); // Prevent stale cached data leaking across sessions
     setUser(null);
     setIsAuthenticated(false);
@@ -82,8 +83,10 @@ export const AuthProvider = ({ children }) => {
       
       if (user.role === 'MENTOR') {
         response = await mentorService.updateProfile(user.id, profileData);
-      } else if (user.role === 'MENTEE') {
+      } else if (['STUDENT', 'MENTEE'].includes(user.role)) {
         response = await studentService.updateProfile(profileData);
+      } else {
+        response = await api.put("/profile/me", profileData);
       }
 
       const updated = { ...user, ...(response?.data || {}) };
@@ -115,3 +118,4 @@ export const AuthProvider = ({ children }) => {
 };
 
 export default AuthContext; 
+
