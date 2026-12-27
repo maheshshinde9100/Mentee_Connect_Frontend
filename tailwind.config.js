@@ -1,3 +1,5 @@
+const pine={50:'#eff7f2',100:'#d9ede3',200:'#b1dbc9',300:'#82c7ab',400:'#56b191',500:'#308466',600:'#14674f',700:'#10513f',800:'#103f34',900:'#10332b',950:'#081e19'};
+const clay={50:'#fff5ec',100:'#ffe7d5',200:'#ffcaaa',300:'#ffa77a',400:'#fa8255',500:'#d95d30',600:'#b54119',700:'#933417',800:'#702c18',900:'#542619',950:'#35160d'};
 const defaultTheme = require('tailwindcss/defaultTheme');
 
 /** @type {import('tailwindcss').Config} */
@@ -7,57 +9,14 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Poppins', ...defaultTheme.fontFamily.sans],
+        sans: ['Segoe UI', ...defaultTheme.fontFamily.sans],
       },
       colors: {
-        // Primary accent — refined periwinkle. Also remaps `indigo`, so any
-        // legacy `indigo-*` utility inherits the same professional accent.
-        brand: {
-          50: '#f1f0fe',
-          100: '#e7e5fd',
-          200: '#d1cdfb',
-          300: '#b0a9f8',
-          400: '#9fa3fc',
-          500: '#7065f0',
-          600: '#5b50e0',
-          700: '#4a3fc7',
-          800: '#3d35a3',
-          900: '#342e82',
-          950: '#201c4f',
-        },
-        indigo: {
-          50: '#f1f0fe',
-          100: '#e7e5fd',
-          200: '#d1cdfb',
-          300: '#b0a9f8',
-          400: '#9fa3fc',
-          500: '#7065f0',
-          600: '#5b50e0',
-          700: '#4a3fc7',
-          800: '#3d35a3',
-          900: '#342e82',
-          950: '#201c4f',
-        },
-        // Secondary — muted violet, kept close to the accent so gradients read
-        // as one restrained family rather than a rainbow.
-        purple: {
-          50: '#f5f4ff',
-          100: '#ecebfe',
-          200: '#dbd9fd',
-          300: '#c0bbfa',
-          400: '#a396f5',
-          500: '#8a76ee',
-          600: '#7a5ee3',
-          700: '#6849c9',
-          800: '#563ea3',
-          900: '#483684',
-          950: '#2b1f50',
-        },
-        // True neutral greys for light surfaces.
+        brand: pine, indigo: pine, purple: clay,
         gray: {
-          50: '#fafafa',
-          100: '#f4f4f5',
-          200: '#e4e4e7',
+          50: '#f5f3eb',
+          100: '#eeede4',
+          200: '#d8d9ce',
           300: '#d4d4d8',
           400: '#a1a1aa',
           500: '#71717a',
@@ -69,9 +28,9 @@ module.exports = {
         },
         // Dark surfaces tuned to a deep, editorial canvas.
         slate: {
-          50: '#fafafa',
-          100: '#f4f4f5',
-          200: '#e4e4e7',
+          50: '#f5f3eb',
+          100: '#eeede4',
+          200: '#d8d9ce',
           300: '#d4d4d8',
           400: '#a1a1aa',
           500: '#71717a',
@@ -114,3 +73,4 @@ module.exports = {
   },
   plugins: [],
 };
+
