@@ -9,3 +9,37 @@
 .access aside i{color:#ffa271}
 .access canvas{width:100%;max-height:52vh;object-fit:contain}
 }
+.workbench{height:100dvh}
+.rail{background:#102f29!important;color:#f6f4e7;--line:#ffffff21}
+.rail>div{border-color:var(--line)}
+.rail nav{padding:1.2rem .8rem}
+.rail nav a,.rail nav a svg{color:#c4d8cf!important}
+.rail nav a{border-radius:4px;margin:2px 0}
+.rail nav a:hover{background:#ffffff12}
+.rail nav a[aria-current]{background:#e6efde!important;color:#102f29!important}
+.rail nav a[aria-current] svg{color:#14674f!important}
+.rail nav a[aria-current]::after{content:'';width:6px;height:6px;background:#be491d;border-radius:50%}
+.rail button,.rail a:not(nav a){color:inherit}
+.rail>div:last-child>div{color:inherit;background:transparent;border-color:var(--line)}
+.rail>div:last-child p{color:#ddede5}
+.rail>div:last-child button:hover,.rail>div:last-child a:hover{background:#ffffff16}
+.mast{display:flex;justify-content:space-between;align-items:center;position:relative;isolation:isolate;padding:clamp(20px,3vw,44px);overflow:hidden;background:#17493f;color:#fff8e8;margin-bottom:1.5rem;border-radius:7px}
+.mast small,.workbench th,.stamp{font:600 .71rem/1.4 ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase}
+.mast small{color:#b3d4c5}
+.mast h2{font:400 clamp(2rem,4.1vw,4rem)/1.05 Georgia;letter-spacing:-.05em;margin:8px 0 22px}
+.mast a{font-weight:600;color:#ffb484;border-bottom:1px solid;padding-bottom:3px}
+.mast canvas{position:absolute;right:1%;height:115%;max-width:42%;object-fit:contain;z-index:-1}
+.workbench .page-title{font:400 clamp(1.8rem,3vw,2.8rem)/1.15 Georgia;letter-spacing:-.04em}
+.workbench .section-title{font-size:1.14rem;letter-spacing:-.03em}
+.workbench .card{border-radius:6px;box-shadow:0 2px 0 #0830270a}
+.workbench dd{font-variant-numeric:tabular-nums}
+.workbench td{vertical-align:middle}
+.workbench tr:hover td{background:#8296810c}
+.workbench :is(.btn-primary,.btn-secondary,.input,.select,.textarea),.access :is(.btn-primary,.btn-secondary,.input){border-radius:5px}
+.workbench :is(.btn-primary,.btn-secondary),.access .btn-primary{transition:box-shadow .2s,transform .2s}
+@media(prefers-reduced-motion:no-preference){
+.workbench :is(.btn-primary,.btn-secondary):hover,.access .btn-primary:hover{transform:translateY(-2px);box-shadow:0 3px 0 #082d244d}
+.workbench .card-hover:hover{transform:perspective(800px) translateY(-3px) rotateX(2deg)}
+}
+@media(max-width:640px){.mast canvas{right:-12%;opacity:.5}.mast h2{max-width:10ch}.workbench main .card-pad{padding:1rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

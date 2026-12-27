@@ -1,9 +1,10 @@
+import Sculpture from '../Sculpture';
 import React, { Fragment, Suspense, useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation, Outlet } from 'react-router-dom';
 import PageLoader from '../common/PageLoader';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
-import { Dialog, Menu, Transition } from '@headlessui/react';
+import { DialogBackdrop, Dialog, Menu, Transition } from '@headlessui/react';
 import MenteeConnectLogo from '../../MenteeConnectLogo';
 import {
   Bars3Icon,
@@ -113,6 +114,8 @@ const DashboardLayout = () => {
             <Link
               key={item.name}
               to={item.href}
+              aria-current={isActive ? "page" : undefined}
+              onClick={()=>setSidebarOpen(false)}
               className={classNames(
                 isActive
                   ? 'bg-brand-50 font-semibold text-brand-700 dark:bg-brand-500/10 dark:text-brand-300'
@@ -176,7 +179,7 @@ const DashboardLayout = () => {
   );
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50 transition-colors duration-200 dark:bg-slate-900">
+    <div className="workbench flex h-screen overflow-hidden bg-gray-50 transition-colors duration-200 dark:bg-slate-900">
       {/* Mobile sidebar */}
       <Transition.Root show={sidebarOpen} as={Fragment}>
         <Dialog as="div" className="fixed inset-0 z-40 flex md:hidden" onClose={setSidebarOpen}>
@@ -189,7 +192,7 @@ const DashboardLayout = () => {
             leaveFrom="opacity-100"
             leaveTo="opacity-0"
           >
-            <Dialog.Overlay className="fixed inset-0 bg-gray-900/60 backdrop-blur-sm dark:bg-black/70" />
+            <DialogBackdrop className="fixed inset-0 bg-gray-900/60 backdrop-blur-sm dark:bg-black/70" />
           </Transition.Child>
           <Transition.Child
             as={Fragment}
@@ -200,7 +203,7 @@ const DashboardLayout = () => {
             leaveFrom="translate-x-0"
             leaveTo="-translate-x-full"
           >
-            <div className="relative flex w-full max-w-xs flex-1 flex-col bg-white shadow-xl dark:bg-slate-900">
+            <div className="rail relative flex w-full max-w-xs flex-1 flex-col bg-white shadow-xl dark:bg-slate-900">
               <div className="absolute right-0 top-0 -mr-12 pt-3">
                 <button
                   type="button"
@@ -220,7 +223,7 @@ const DashboardLayout = () => {
 
       {/* Static sidebar for desktop */}
       <div className="hidden md:flex md:flex-shrink-0">
-        <div className="flex w-64 flex-col border-r border-gray-200 bg-white transition-colors duration-200 dark:border-slate-700/70 dark:bg-slate-900">
+        <div className="rail flex w-64 flex-col border-r border-gray-200 bg-white transition-colors duration-200 dark:border-slate-700/70 dark:bg-slate-900">
           {renderSidebarContent()}
         </div>
       </div>
@@ -333,6 +336,13 @@ const DashboardLayout = () => {
 
         <main className="relative flex-1 overflow-y-auto bg-gray-50 focus:outline-none dark:bg-slate-900">
           <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 md:px-8">
+             {location.pathname.endsWith("/dashboard") && <section className="mast">
+              <div><small>{new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})}</small>
+              <h2>{user?.role==="ADMIN"?"Program overview":user?.role==="MENTOR"?"Mentoring desk":"My semester"}</h2>
+              <Link to={user?.role==="ADMIN"?"/admin/mentor-allocation":user?.role==="MENTOR"?"/mentor/tasks/new":"/student/work"}>
+                {user?.role==="ADMIN"?"Assign mentors":user?.role==="MENTOR"?"Create a task":"View my work"} ↗</Link></div>
+              <Sculpture/>
+            </section>}
             <Suspense fallback={<PageLoader />}>
               <Outlet />
             </Suspense>
@@ -344,3 +354,5 @@ const DashboardLayout = () => {
 };
 
 export default DashboardLayout;
+
+
